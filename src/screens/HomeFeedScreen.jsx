@@ -136,6 +136,22 @@ export default function HomeFeedScreen() {
             Hey, <span className="home__greeting-name">{firstName}.</span>
           </h1>
           <p className="home__greeting-sub">Here's what's happening near you.</p>
+
+          {/* Always-visible way to add another show */}
+          <button className="home__add-show" onClick={() => navigate('/connect-event')}>
+            <span className="home__add-show-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </span>
+            <span className="home__add-show-text">
+              <span className="home__add-show-title">Got an event code?</span>
+              <span className="home__add-show-sub">Add a show to see its merch</span>
+            </span>
+            <svg className="home__add-show-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
         </div>
 
         {/* ── Upcoming Events carousel ── */}

@@ -90,11 +90,6 @@
   box-shadow: 4px 4px 0 var(--color-accent);
 }
 
-.connect__card--scanning {
-  border-color: var(--color-accent);
-  box-shadow: 4px 4px 0 var(--color-accent);
-}
-
 /* ── Card icon ── */
 .connect__card-icon {
   color: var(--color-primary);
@@ -162,45 +157,6 @@
   background: var(--color-gray-200);
   color: var(--color-gray-400);
   cursor: not-allowed;
-}
-
-/* ── Scan button ── */
-.connect__scan-btn {
-  margin-top: auto;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  padding: 9px 0;
-  border-radius: var(--radius-btn);
-  border: 2px solid var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-bg);
-  cursor: pointer;
-  width: 100%;
-  transition: background 0.15s ease, color 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.connect__scan-btn:hover:not(:disabled) {
-  background: var(--color-accent);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.connect__scan-btn:disabled {
-  border-color: var(--color-gray-300);
-  color: var(--color-gray-400);
-  cursor: not-allowed;
-}
-
-/* Hidden file input for camera */
-.connect__file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* Spin animation for scanning state */

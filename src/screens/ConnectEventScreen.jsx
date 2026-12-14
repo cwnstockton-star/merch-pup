@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { joinEventByCode } from '../lib/joinEvent';
@@ -11,12 +11,10 @@ export default function ConnectEventScreen() {
   const { session } = useAuth();
   // Pre-filled when arriving from a join link that couldn't be used
   const [code, setCode] = useState(location.state?.joinCode ?? '');
-  const [scanning, setScanning] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(
     location.state?.joinFailed ? "We couldn't connect you with that link. Check the code and try again." : ''
   );
-  const fileInputRef = useRef(null);
 
   async function handleCodeSubmit(e) {
     e.preventDefault();
@@ -40,17 +38,7 @@ export default function ConnectEventScreen() {
     }
   }
 
-  function handleScanTrigger() {
-    fileInputRef.current?.click();
-  }
 
-  function handleFileChange(e) {
-    if (e.target.files?.length) {
-      // QR scanning requires a library — keeping this as a visual placeholder for now
-      setScanning(true);
-      setTimeout(() => setScanning(false), 1200);
-    }
-  }
 
   return (
     <div className="connect screen">
@@ -131,50 +119,22 @@ export default function ConnectEventScreen() {
             {error && <p className="auth-error" style={{ marginTop: 8 }}>{error}</p>}
           </div>
 
-          {/* Card B — Scan Ticket */}
-          <div className={`connect__card ${scanning ? 'connect__card--scanning' : ''}`}>
+          {/* Card B — scanning a venue sign. The phone's own camera app reads
+              the sign's QR and opens /join/<code>, so no in-app scanner is needed. */}
+          <div className="connect__card">
             <div className="connect__card-icon" aria-hidden="true">
-              {scanning ? (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="connect__scan-spin">
-                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                </svg>
-              ) : (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="3" width="7" height="7" rx="1" />
-                  <rect x="3" y="14" width="7" height="7" rx="1" />
-                  <path d="M14 14h2v2h-2zM18 14h3M14 18v3M18 18h3v3h-3z" />
-                </svg>
-              )}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M14 14h2v2h-2zM18 14h3M14 18v3M18 18h3v3h-3z" />
+              </svg>
             </div>
-
-            <h2 className="connect__card-title">
-              {scanning ? 'Scanning...' : 'Scan Ticket'}
-            </h2>
-
+            <h2 className="connect__card-title">Scanning a Merch PUP sign?</h2>
             <p className="connect__card-hint">
-              {scanning ? 'Reading your ticket' : 'Open camera to scan your QR or barcode'}
+              Just point your phone's camera app at the QR code. It opens your show
+              right away, with no typing.
             </p>
-
-            <button
-              className="connect__scan-btn"
-              onClick={handleScanTrigger}
-              disabled={scanning}
-              aria-label="Open camera to scan ticket"
-            >
-              {scanning ? 'Reading...' : 'Open Camera'}
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="connect__file-input"
-              onChange={handleFileChange}
-              aria-hidden="true"
-              tabIndex={-1}
-            />
           </div>
 
         </div>
