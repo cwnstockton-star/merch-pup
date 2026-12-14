@@ -99,7 +99,7 @@ function OrderCard({ order }) {
         <div className="order-hist__qr-panel">
           <p className="order-hist__qr-hint">Show this at the merch table</p>
           <div className="order-hist__qr-frame">
-            <OrderQrCode value={order.qr_code} size={180} className="order-hist__qr-img" />
+            <OrderQrCode value={order.pickup_token || order.qr_code} size={180} className="order-hist__qr-img" />
           </div>
           <p className="order-hist__qr-code">{order.qr_code}</p>
         </div>

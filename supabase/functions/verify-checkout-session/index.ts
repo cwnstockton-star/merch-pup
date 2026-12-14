@@ -61,6 +61,57 @@ async function sendOrderSms(params: {
   );
 }
 
+// ── Signed pickup QR ──
+// The QR on the fan's phone holds the order code, event and items plus a
+// signature made with PICKUP_SIGNING_KEY (a private Ed25519 key). The app holds
+// the matching public key, so a promoter's scanner can tell a real order from
+// a fake one even with no signal. No key set → plain code QRs, nothing breaks.
+function base64Url(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+let signingKey: Promise<CryptoKey | null> | null = null;
+function getSigningKey(): Promise<CryptoKey | null> {
+  const secret = Deno.env.get('PICKUP_SIGNING_KEY');
+  if (!secret) return Promise.resolve(null);
+  signingKey ??= crypto.subtle
+    .importKey('pkcs8', Uint8Array.from(atob(secret), (c) => c.charCodeAt(0)), { name: 'Ed25519' }, false, ['sign'])
+    .catch(() => null);
+  return signingKey;
+}
+
+type OrderRow = {
+  id: string;
+  qr_code: string;
+  event_id: string | null;
+  status: string;
+  pickup_token?: string | null;
+  order_items?: { name: string; size: string | null; quantity: number }[];
+};
+
+const MAX_QR_ITEMS = 6; // keeps the QR small enough to scan off a phone screen
+
+async function makePickupToken(order: OrderRow): Promise<string | null> {
+  const key = await getSigningKey();
+  if (!key) return null;
+  const items = order.order_items ?? [];
+  const payload: Record<string, unknown> = {
+    c: order.qr_code,
+    e: order.event_id,
+    i: items.slice(0, MAX_QR_ITEMS).map((it) => [
+      it.quantity,
+      String(it.name).slice(0, 28),
+      it.size && it.size !== 'One Size' ? it.size : null,
+    ]),
+  };
+  if (items.length > MAX_QR_ITEMS) payload.m = items.length - MAX_QR_ITEMS;
+  const body = base64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign({ name: 'Ed25519' }, key, new TextEncoder().encode(`MP1.${body}`));
+  return `MP1.${body}.${base64Url(new Uint8Array(sig))}`;
+}
+
 const SOLD_OUT_MESSAGE =
   "Sorry — something in your order sold out while you were paying, so we couldn't " +
   "complete it. You've been fully refunded (it can take 5–10 days to show up). " +
@@ -108,6 +159,21 @@ Deno.serve(async (req) => {
     return data;
   };
 
+  // Adds the signed pickup QR to a paid order that doesn't have one yet.
+  // Never blocks the order: any problem just leaves the plain code QR.
+  const ensurePickupToken = async (order: OrderRow | null) => {
+    if (!order || order.pickup_token || !('pickup_token' in order)) return order; // done, or migration 004 not run
+    if (order.status !== 'paid' && order.status !== 'picked_up') return order;
+    try {
+      const token = await makePickupToken(order);
+      if (!token) return order;
+      await supabase.from('orders').update({ pickup_token: token }).eq('id', order.id).is('pickup_token', null);
+      return { ...order, pickup_token: token };
+    } catch (_) {
+      return order;
+    }
+  };
+
   try {
     const { sessionId } = await req.json();
 
@@ -116,7 +182,7 @@ Deno.serve(async (req) => {
 
     // Already finished → just return it
     if (order && (order.status === 'paid' || order.status === 'picked_up')) {
-      return json({ order });
+      return json({ order: await ensurePickupToken(order) });
     }
 
     // Verify with Stripe
@@ -179,7 +245,7 @@ Deno.serve(async (req) => {
       return json({ error: SOLD_OUT_MESSAGE, soldOut: true }, 409);
     }
 
-    const fullOrder = await fetchOrder('id', order.id);
+    const fullOrder = await ensurePickupToken(await fetchOrder('id', order.id));
 
     // ── SMS confirmation (fire-and-forget) ──
     // Only when THIS request finalized the order, so a reload or a duplicate

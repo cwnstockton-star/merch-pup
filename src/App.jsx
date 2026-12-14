@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -22,6 +23,8 @@ import PromoterCreateEventScreen from './screens/PromoterCreateEventScreen';
 import PromoterEventScreen from './screens/PromoterEventScreen';
 import PromoterAddMerchScreen from './screens/PromoterAddMerchScreen';
 import PromoterSettingsScreen from './screens/PromoterSettingsScreen';
+// Only promoters need the camera scanner, so it loads on first visit instead of for everyone
+const PromoterScanScreen = lazy(() => import('./screens/PromoterScanScreen'));
 
 // Redirects unauthenticated users to /login.
 // If requiredRole is set, also checks that the user's role matches.
@@ -110,6 +113,7 @@ function AppRoutes() {
       <Route path="/promoter/dashboard" element={<ProtectedRoute requiredRole="promoter"><PromoterDashboardScreen /></ProtectedRoute>} />
       <Route path="/promoter/events/new" element={<ProtectedRoute requiredRole="promoter"><PromoterCreateEventScreen /></ProtectedRoute>} />
       <Route path="/promoter/events/:eventId" element={<ProtectedRoute requiredRole="promoter"><PromoterEventScreen /></ProtectedRoute>} />
+      <Route path="/promoter/events/:eventId/scan" element={<ProtectedRoute requiredRole="promoter"><Suspense fallback={null}><PromoterScanScreen /></Suspense></ProtectedRoute>} />
       <Route path="/promoter/events/:eventId/merch/new" element={<ProtectedRoute requiredRole="promoter"><PromoterAddMerchScreen /></ProtectedRoute>} />
       <Route path="/promoter/events/:eventId/merch/:merchId/edit" element={<ProtectedRoute requiredRole="promoter"><PromoterAddMerchScreen /></ProtectedRoute>} />
       <Route path="/promoter/settings" element={<ProtectedRoute requiredRole="promoter"><PromoterSettingsScreen /></ProtectedRoute>} />

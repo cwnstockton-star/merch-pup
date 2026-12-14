@@ -121,7 +121,7 @@ export default function OrderConfirmationScreen() {
         <div className="order-confirm__qr-block">
           <p className="order-confirm__qr-label">Show this at the merch table</p>
           <div className="order-confirm__qr-frame">
-            <OrderQrCode value={order.qr_code} size={200} className="order-confirm__qr-img" />
+            <OrderQrCode value={order.pickup_token || order.qr_code} size={200} className="order-confirm__qr-img" />
           </div>
           <p className="order-confirm__qr-order-id">{order.qr_code}</p>
         </div>

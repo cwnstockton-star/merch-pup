@@ -118,11 +118,25 @@ export default function PromoterEventScreen() {
     return () => { supabase.removeChannel(channel); };
   }, [eventId]);
 
-  async function markPickedUp(orderId) {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: 'picked_up' } : o))
-    );
-    await supabase.from('orders').update({ status: 'picked_up' }).eq('id', orderId);
+  // Same check the scanner uses: records the time, and if another staff phone
+  // already marked it, shows that instead of silently marking it twice
+  async function markPickedUp(order) {
+    const { data, error } = await supabase.rpc('mark_order_picked_up', {
+      p_event_id: eventId,
+      p_code: order.qr_code,
+    });
+    if (error) {
+      alert(`Couldn't mark it picked up: ${error.message}`);
+      return;
+    }
+    if (data.result === 'picked_up' || data.result === 'already_picked_up') {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === order.id ? { ...o, status: 'picked_up', picked_up_at: data.picked_up_at } : o))
+      );
+    }
+    if (data.result === 'already_picked_up') {
+      alert('Heads up — this order was already marked picked up.');
+    }
   }
 
   async function notifyFan(orderId) {
@@ -427,6 +441,17 @@ export default function PromoterEventScreen() {
         ════════════════════════════════ */}
         {tab === 'orders' && (
           <>
+            <button
+              className="btn btn-primary promoter-orders__scan-btn"
+              onClick={() => navigate(`/promoter/events/${eventId}/scan`)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                <path d="M7 12h10" />
+              </svg>
+              Scan Pickups
+            </button>
+
             {/* Stats row */}
             <div className="promoter-orders__stats">
               <div className="promoter-orders__stat">
@@ -541,7 +566,7 @@ export default function PromoterEventScreen() {
                             )}
                             <button
                               className="btn btn-accent promoter-order-card__pickup-btn"
-                              onClick={() => markPickedUp(order.id)}
+                              onClick={() => markPickedUp(order)}
                             >
                               Mark Picked Up
                             </button>
