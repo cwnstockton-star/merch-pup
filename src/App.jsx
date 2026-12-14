@@ -101,7 +101,8 @@ function AppRoutes() {
       <Route path="/events/:eventId" element={<ProtectedRoute requiredRole="fan"><EventDetailScreen /></ProtectedRoute>} />
       <Route path="/events/:eventId/merch/:merchId" element={<ProtectedRoute requiredRole="fan"><ProductDetailScreen /></ProtectedRoute>} />
       <Route path="/cart" element={<ProtectedRoute requiredRole="fan"><CartScreen /></ProtectedRoute>} />
-      <Route path="/order-confirmation" element={<ProtectedRoute requiredRole="fan"><OrderConfirmationScreen /></ProtectedRoute>} />
+      {/* Signed-in only, no role check: a slow account lookup must never bounce a fan off the page that confirms their payment */}
+      <Route path="/order-confirmation" element={<ProtectedRoute><OrderConfirmationScreen /></ProtectedRoute>} />
       <Route path="/my-events" element={<ProtectedRoute requiredRole="fan"><MyEventsScreen /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute requiredRole="fan"><ProfileScreen /></ProtectedRoute>} />
       <Route path="/order-history" element={<ProtectedRoute requiredRole="fan"><OrderHistoryScreen /></ProtectedRoute>} />

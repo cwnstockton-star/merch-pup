@@ -21,7 +21,6 @@ export default function OrderConfirmationScreen() {
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
-    console.warn('[OrderConfirmation] mounted', { sessionId });
     if (!sessionId) {
       setError('No session ID found.');
       setLoading(false);
@@ -30,9 +29,20 @@ export default function OrderConfirmationScreen() {
 
     async function verifyAndLoad() {
       try {
-        console.warn('[OrderConfirmation] invoking verify-checkout-session', { sessionId });
-        const data = await invokeFunction('verify-checkout-session', { sessionId });
-        console.warn('[OrderConfirmation] verify-checkout-session result', { data });
+        // Retry a few times: the payment can take a moment to settle, and
+        // venue signal is patchy. (Stripe also creates the order on its own
+        // via stripe-webhook, so this page is a convenience, not the only path.)
+        let data;
+        for (let attempt = 1; ; attempt++) {
+          try {
+            data = await invokeFunction('verify-checkout-session', { sessionId });
+            break;
+          } catch (err) {
+            const final = attempt >= 4 || /sold out/i.test(err.message || '');
+            if (final) throw err;
+            await new Promise((r) => setTimeout(r, attempt * 1500));
+          }
+        }
 
         setOrder(data.order);
         clearCart();
@@ -69,7 +79,14 @@ export default function OrderConfirmationScreen() {
     return (
       <div className="screen" style={{ padding: 32, gap: 16 }}>
         <p style={{ color: 'var(--color-gray-600)' }}>{error || 'Order not found.'}</p>
-        <button className="btn btn-primary" onClick={() => navigate('/home')}>Go Home</button>
+        {!/sold out/i.test(error) && (
+          <p style={{ color: 'var(--color-gray-600)' }}>
+            If you were charged, your order is still being created — it'll show up in
+            My Orders within a minute, with your pickup code.
+          </p>
+        )}
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>Try Again</button>
+        <button className="btn btn-outline" onClick={() => navigate('/order-history')}>My Orders</button>
       </div>
     );
   }
