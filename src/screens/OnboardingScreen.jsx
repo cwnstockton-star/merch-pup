@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import cowboyInline from '../assets/cowboyinlinebigg 3.webp';
+import pupInLine from '../assets/pup-in-line.webp';
 import orderNowPaw from '../assets/plurpup2.webp';
 import hiphopPaw from '../assets/hiphoppup1.webp';
 import './OnboardingScreen.css';
@@ -48,8 +48,8 @@ export default function OnboardingScreen() {
         <div className="onboard__mascot-zone">
           {current === 0 ? (
             <img
-              src={cowboyInline}
-              alt="Merch Pup cowboy mascot"
+              src={pupInLine}
+              alt="The Merch Pup sitting in a crowded merch line"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
             />
           ) : current === 1 ? (
