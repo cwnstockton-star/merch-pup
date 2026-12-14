@@ -257,6 +257,9 @@ export default function PromoterScanScreen() {
           });
         }
         return;
+      } else if (error) {
+        setResult({ tone: 'warn', title: "Couldn't check this code", code, detail: `Something went wrong looking it up: ${error.message}` });
+        return;
       } else {
         setResult({ tone: 'bad', title: 'Order not found', code, detail: 'No order with this code for this show.' });
         return;
