@@ -4,7 +4,7 @@ import BottomNav from '../components/BottomNav';
 import Logo from '../components/Logo';
 import OrderQrCode from '../components/OrderQrCode';
 import { invokeFunction } from '../lib/invokeFunction';
-import merchpupgoth1 from '../assets/merchpupgoth1.png';
+import punkPup from '../assets/merchpup_sketch.png';
 import { supabase } from '../lib/supabase';
 import { useCart } from '../context/CartContext';
 import './OrderConfirmationScreen.css';
@@ -130,7 +130,7 @@ export default function OrderConfirmationScreen() {
 
         {/* ── Mascot ── */}
         <div className="order-confirm__mascot-wrap">
-          <img src={merchpupgoth1} alt="Merch Pup mascot" className="order-confirm__mascot-img" />
+          <img src={punkPup} alt="The Merch Pup" className="order-confirm__mascot-img" />
           <p className="order-confirm__mascot-quip">You're going to look so sick.</p>
         </div>
 
