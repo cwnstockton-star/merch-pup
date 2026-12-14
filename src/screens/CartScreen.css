@@ -316,7 +316,7 @@
 /* ── Sticky checkout footer ── */
 .cart__footer {
   position: sticky;
-  bottom: 64px; /* sit above BottomNav */
+  bottom: calc(64px + var(--safe-bottom)); /* sit above BottomNav */
   background: var(--color-bg);
   border-top: 2px solid var(--color-gray-200);
   padding: 14px var(--screen-padding) 12px;

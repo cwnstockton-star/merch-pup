@@ -5,7 +5,8 @@
   transform: translateX(-50%);
   width: 100%;
   max-width: var(--max-width);
-  height: 64px;
+  height: calc(64px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
   background: var(--color-bg);
   border-top: 2px solid var(--color-gray-200);
   display: flex;

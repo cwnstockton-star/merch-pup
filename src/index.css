@@ -9,6 +9,9 @@
 }
 
 :root {
+  /* Space iPhones reserve at the bottom for the home bar (0 elsewhere) */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
   --color-bg: #FFFFFF;
   --color-primary: #111111;
   --color-accent: #e8601c;
@@ -65,6 +68,7 @@ body {
   width: 100%;
   max-width: var(--max-width);
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-bg);
   position: relative;
   overflow-x: hidden;
@@ -74,6 +78,8 @@ body {
 /* ── Screen wrapper ── */
 .screen {
   min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: var(--safe-bottom);
   display: flex;
   flex-direction: column;
   background: var(--color-bg);
