@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import pupInLine from '../assets/pup-in-line.webp';
 import orderNowPaw from '../assets/pup-order-now.webp';
-import hiphopPaw from '../assets/hiphoppup1.webp';
+import pupPickup from '../assets/pup-pickup.webp';
 import './OnboardingScreen.css';
 
 const SLIDES = [
@@ -60,8 +60,8 @@ export default function OnboardingScreen() {
             />
           ) : (
             <img
-              src={hiphopPaw}
-              alt="Merch Pup hip hop mascot"
+              src={pupPickup}
+              alt="The Merch Pup in a cowboy hat trotting off with a merch bag in its mouth"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
             />
           )}
