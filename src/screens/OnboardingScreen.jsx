@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import pupInLine from '../assets/pup-in-line.webp';
-import orderNowPaw from '../assets/plurpup2.webp';
+import orderNowPaw from '../assets/pup-order-now.webp';
 import hiphopPaw from '../assets/hiphoppup1.webp';
 import './OnboardingScreen.css';
 
@@ -55,7 +55,7 @@ export default function OnboardingScreen() {
           ) : current === 1 ? (
             <img
               src={orderNowPaw}
-              alt="Merch Pup order now mascot"
+              alt="A spotted pup paw tapping Order Now on a phone"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
             />
           ) : (
